@@ -60,3 +60,13 @@ def test_build_job_smoke_runs_the_wheel():
     runs = [s.get("run", "") for s in doc["jobs"]["build"]["steps"]]
     for cmd in ("python -m build", "twine check dist/*", "tools/ci/smoke_wheel.sh dist"):
         assert cmd in runs, cmd
+
+
+def test_pyproject_readme_points_at_existing_file():
+    """twine check needs a readme in the metadata; keep it pointed at a real file."""
+    import re
+
+    text = (ROOT / "pyproject.toml").read_text()
+    m = re.search(r'^readme\s*=\s*"([^"]+)"', text, re.M)
+    assert m, "pyproject.toml [project] has no readme"
+    assert (ROOT / m.group(1)).is_file()
